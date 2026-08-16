@@ -36,8 +36,10 @@ export async function updateInventoryItemAction(id: string, formData: FormData):
     name: String(formData.get('name') ?? ''),
     category: formData.get('category') as Category,
     expirationDate: expirationDateRaw ? new Date(String(expirationDateRaw)) : null,
-    notes: notes ? String(notes) : null,
   };
+  if (notes !== null) {
+    input.notes = String(notes);
+  }
 
   await updateInventoryItem(db, id, input);
   revalidatePath('/inventory');
