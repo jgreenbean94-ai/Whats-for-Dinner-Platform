@@ -13,11 +13,13 @@ recipe ingredients, and grocery list items all reference the same underlying
 three separate apps.
 
 - **Phase 1 (this spec):** Foundation (auth, deployment, data model) + Home
-  Inventory, including receipt/photo import.
+  Inventory (including receipt/photo import) + Appliance tracking.
 - **Phase 2 (future):** Grocery List — auto-generated from inventory items
   marked low/out.
-- **Phase 3 (future):** Recipes — save/design recipes; later cross-referenced
-  against inventory ("what can I make tonight") and grocery list gap-filling.
+- **Phase 3 (future):** Recipes — save/design recipes, plus recipe
+  suggestions driven by current inventory (pantry/fridge/freezer) and owned
+  appliances (e.g., "what can I make tonight with what's on hand and the
+  appliances I own"), and grocery list gap-filling for missing ingredients.
 
 Phases 2 and 3 will each get their own brainstorming/spec/plan cycle once
 Phase 1 is built and in use. This document only commits to Phase 1's design in
@@ -31,6 +33,9 @@ detail.
   rest.
 - Accessible from any device (phone at the store, laptop at home) via a
   deployed URL, not local-only.
+- Capture owned kitchen appliances now (cheap, rarely-changing data) so
+  Phase 3's inventory+appliance-aware recipe suggestions have what they need
+  without a data-model change later.
 
 ## Non-goals (Phase 1)
 
@@ -39,6 +44,8 @@ detail.
 - Per-user accounts / knowing who added what
 - Permanent photo storage
 - Grocery list and recipe features (Phases 2/3)
+- Using appliance data for anything — Phase 1 only captures the list; recipe
+  suggestions that consume it are Phase 3
 
 ## Architecture
 
@@ -81,12 +88,22 @@ enum Status {
   LOW
   OUT
 }
+
+model Appliance {
+  id        String   @id @default(cuid())
+  name      String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 ```
 
-Kept intentionally minimal. Phase 3 will add a `RecipeIngredient`-style layer
-that references `InventoryItem` by name-matching; Phase 2 will read directly
-off `status`. No schema changes anticipated to this table for those phases,
-but this isn't a hard constraint — Phase 2/3 specs can extend it.
+`InventoryItem` is kept intentionally minimal. Phase 3 will add a
+`RecipeIngredient`-style layer that references `InventoryItem` by
+name-matching, and will read `Appliance` directly for suggestion filtering;
+Phase 2 will read directly off `InventoryItem.status`. No schema changes
+anticipated to these tables for those phases, but this isn't a hard
+constraint — Phase 2/3 specs can extend them.
 
 ## Features
 
@@ -113,6 +130,11 @@ but this isn't a hard constraint — Phase 2/3 specs can extend it.
    an editable, checkable list (fix name, adjust category, uncheck anything
    wrong) before anything is written to the database. Confirming performs a
    bulk insert, all new items defaulting to `IN_STOCK`.
+10. **Appliance list** — separate simple page for owned kitchen appliances
+    (e.g., "Instant Pot Duo 6qt", "Air Fryer"). Add/edit/delete only — just a
+    name and optional notes field, no status/category/expiration. Deliberately
+    lightweight since this is a short, rarely-changing list whose only
+    consumer right now is future Phase 3 suggestion logic.
 
 ## Import technical details
 
@@ -149,6 +171,9 @@ but this isn't a hard constraint — Phase 2/3 specs can extend it.
 ## Open items for future phases (not decided here)
 
 - Grocery list generation rules and UI (Phase 2).
-- Recipe data model, ingredient parsing, and "what can I make" logic
-  (Phase 3).
+- Recipe data model, ingredient parsing, saving/designing recipes, and
+  inventory+appliance-aware suggestion logic ("what can I make tonight") —
+  all Phase 3.
+- Grocery list gap-filling from selected recipes' missing ingredients
+  (Phase 3, depends on both grocery list and recipes existing).
 - Whether par-level/threshold-based status ever gets added as an opt-in.
