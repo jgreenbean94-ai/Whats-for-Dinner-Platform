@@ -13,7 +13,6 @@
     "prisma:migrate": "prisma migrate dev"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.27.0",
     "@prisma/client": "^5.18.0",
     "iron-session": "^8.0.4",
     "next": "^14.2.5",
