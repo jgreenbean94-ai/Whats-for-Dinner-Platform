@@ -56,7 +56,7 @@ export function ScanForm({ mode }: { mode: 'receipt' | 'shelf' }) {
 
   return (
     <div className="space-y-4">
-      <input type="file" accept="image/jpeg,image/png,image/heic" onChange={handleFileChange} disabled={loading} />
+      <input type="file" accept="image/jpeg,image/png" onChange={handleFileChange} disabled={loading} />
       {loading && <p>Reading photo…</p>}
       {done && <p className="text-green-700">Items added to inventory.</p>}
       {error && <p className="text-red-600">{error}</p>}
