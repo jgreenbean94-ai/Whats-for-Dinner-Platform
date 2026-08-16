@@ -8,7 +8,7 @@ import type { ExtractedItem } from '@/lib/extraction';
 import type { Category } from '@prisma/client';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/heic']);
+const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png']);
 
 export type ExtractResult = { items: ExtractedItem[] } | { error: string };
 
@@ -18,7 +18,7 @@ async function extractItemsAction(mode: ScanMode, formData: FormData): Promise<E
     return { error: 'No image provided.' };
   }
   if (!ALLOWED_TYPES.has(file.type)) {
-    return { error: 'Please upload a JPEG, PNG, or HEIC photo.' };
+    return { error: 'Please upload a JPEG or PNG photo.' };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
     return { error: 'That photo is too large (10MB max).' };
@@ -28,7 +28,7 @@ async function extractItemsAction(mode: ScanMode, formData: FormData): Promise<E
     const buffer = Buffer.from(await file.arrayBuffer());
     const items = await extractItemsFromImage({
       imageBase64: buffer.toString('base64'),
-      mediaType: file.type as 'image/jpeg' | 'image/png' | 'image/heic',
+      mediaType: file.type as 'image/jpeg' | 'image/png',
       mode,
     });
     if (items.length === 0) {

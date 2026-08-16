@@ -17,7 +17,7 @@ Omit "category" if you can't confidently infer it. No prose, no markdown code fe
 
 export async function extractItemsFromImage(params: {
   imageBase64: string;
-  mediaType: 'image/jpeg' | 'image/png' | 'image/heic';
+  mediaType: 'image/jpeg' | 'image/png';
   mode: ScanMode;
 }): Promise<ExtractedItem[]> {
   const prompt = params.mode === 'receipt' ? RECEIPT_PROMPT : SHELF_PROMPT;
