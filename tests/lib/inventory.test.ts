@@ -9,7 +9,6 @@ import {
   deleteInventoryItem,
   cycleItemStatus,
   listInventoryItems,
-  bulkCreateInventoryItems,
 } from '@/lib/inventory';
 
 describe('cycleStatus', () => {
@@ -121,18 +120,5 @@ describe('listInventoryItems', () => {
 
     expect(prisma.inventoryItem.findMany).toHaveBeenCalledWith({ orderBy: { name: 'asc' } });
     expect(result).toEqual([sampleItem]);
-  });
-});
-
-describe('bulkCreateInventoryItems', () => {
-  it('creates one item per input, defaulting status to IN_STOCK', async () => {
-    const prisma = mockDeep<PrismaClient>();
-    prisma.inventoryItem.create.mockResolvedValue(sampleItem);
-
-    await bulkCreateInventoryItems(prisma, [{ name: 'Milk', category: 'FRIDGE' }]);
-
-    expect(prisma.inventoryItem.create).toHaveBeenCalledWith({
-      data: { name: 'Milk', category: 'FRIDGE', status: 'IN_STOCK' },
-    });
   });
 });

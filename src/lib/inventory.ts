@@ -77,18 +77,3 @@ export async function cycleItemStatus(prisma: PrismaClient, id: string): Promise
 export async function listInventoryItems(prisma: PrismaClient): Promise<InventoryItem[]> {
   return prisma.inventoryItem.findMany({ orderBy: { name: 'asc' } });
 }
-
-export async function bulkCreateInventoryItems(
-  prisma: PrismaClient,
-  items: Array<{ name: string; category: Category }>
-): Promise<InventoryItem[]> {
-  const created: InventoryItem[] = [];
-  for (const item of items) {
-    created.push(
-      await prisma.inventoryItem.create({
-        data: { name: item.name.trim(), category: item.category, status: 'IN_STOCK' },
-      })
-    );
-  }
-  return created;
-}
