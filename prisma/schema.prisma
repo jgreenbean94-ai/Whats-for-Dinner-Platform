@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  PANTRY
+  FRIDGE
+  FREEZER
+  HOUSEHOLD
+}
+
+enum Status {
+  IN_STOCK
+  LOW
+  OUT
+}
+
+model InventoryItem {
+  id             String    @id @default(cuid())
+  name           String
+  category       Category  @default(PANTRY)
+  status         Status    @default(IN_STOCK)
+  expirationDate DateTime?
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Appliance {
+  id        String   @id @default(cuid())
+  name      String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
