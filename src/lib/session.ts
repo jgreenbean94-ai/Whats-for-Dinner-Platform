@@ -5,8 +5,18 @@ export interface SessionData {
   authenticated: boolean;
 }
 
+function resolveSessionSecret(): string {
+  if (process.env.SESSION_SECRET) {
+    return process.env.SESSION_SECRET;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET environment variable is not set');
+  }
+  return 'dev-only-fallback-secret-change-me-32chars';
+}
+
 export const sessionOptions: SessionOptions = {
-  password: process.env.SESSION_SECRET ?? 'dev-only-fallback-secret-change-me-32chars',
+  password: resolveSessionSecret(),
   cookieName: 'household_session',
   cookieOptions: {
     secure: process.env.NODE_ENV === 'production',
