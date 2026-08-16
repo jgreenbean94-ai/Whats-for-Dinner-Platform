@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { listInventoryItems, isExpiringSoon } from '@/lib/inventory';
 import { cycleInventoryItemStatusAction, deleteInventoryItemAction } from './actions';
 import { AddItemForm } from './components/AddItemForm';
+import { EditItemForm } from './components/EditItemForm';
 import type { Category } from '@prisma/client';
 
 const CATEGORY_LABELS: Record<Category, string> = {
@@ -52,7 +53,7 @@ export default async function InventoryPage() {
             <ul className="space-y-1">
               {categoryItems.map((item) => (
                 <li key={item.id} className="flex items-center justify-between rounded border px-3 py-2">
-                  <span>{item.name}</span>
+                  <EditItemForm item={item} />
                   <div className="flex items-center gap-3">
                     <form action={cycleInventoryItemStatusAction}>
                       <input type="hidden" name="id" value={item.id} />
