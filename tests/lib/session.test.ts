@@ -9,7 +9,11 @@ describe('verifyPasscode', () => {
   });
 
   afterEach(() => {
-    process.env.HOUSEHOLD_PASSCODE = originalEnv;
+    if (originalEnv === undefined) {
+      delete process.env.HOUSEHOLD_PASSCODE;
+    } else {
+      process.env.HOUSEHOLD_PASSCODE = originalEnv;
+    }
   });
 
   it('returns true for the correct passcode', () => {
