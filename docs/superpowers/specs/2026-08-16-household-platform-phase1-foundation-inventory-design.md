@@ -15,11 +15,14 @@ three separate apps.
 - **Phase 1 (this spec):** Foundation (auth, deployment, data model) + Home
   Inventory (including receipt/photo import) + Appliance tracking.
 - **Phase 2 (future):** Grocery List — auto-generated from inventory items
-  marked low/out.
+  marked low/out, plus a simple saved store directory (name/address/hours) so
+  list items can be tagged with a preferred store.
 - **Phase 3 (future):** Recipes — save/design recipes, plus recipe
   suggestions driven by current inventory (pantry/fridge/freezer) and owned
   appliances (e.g., "what can I make tonight with what's on hand and the
   appliances I own"), and grocery list gap-filling for missing ingredients.
+  Store data from Phase 2 is intentionally *not* linked into suggestions —
+  kept scoped to the grocery list.
 
 Phases 2 and 3 will each get their own brainstorming/spec/plan cycle once
 Phase 1 is built and in use. This document only commits to Phase 1's design in
@@ -171,9 +174,20 @@ constraint — Phase 2/3 specs can extend them.
 ## Open items for future phases (not decided here)
 
 - Grocery list generation rules and UI (Phase 2).
-- Recipe data model, ingredient parsing, saving/designing recipes, and
-  inventory+appliance-aware suggestion logic ("what can I make tonight") —
-  all Phase 3.
+- Simple saved store directory (name/address/hours, manually entered — no
+  maps API, no live price/availability lookups; those were considered and
+  are either unneeded or not reliably feasible without a paid grocer API
+  partnership) and store-tagging on grocery list items (Phase 2).
+- Recipe data model, ingredient parsing, saving/designing recipes (Phase 3).
+- Recipe suggestion algorithm sketch (Phase 3, to be finalized in that
+  phase's spec): deterministic match/score, not ML. For each saved recipe,
+  fuzzy-match its ingredients against current `InventoryItem` records, score
+  = (in-stock ingredients, with `LOW` as partial credit) / (total
+  ingredients), filter out recipes requiring an unowned `Appliance`, bucket
+  into "ready now" (100% match) vs "almost there" (e.g. ≥70%), and offer a
+  one-tap action to add an "almost there" recipe's missing ingredients to the
+  grocery list. No external recipe database needed — operates only on your
+  own saved recipes, inventory, and appliances.
 - Grocery list gap-filling from selected recipes' missing ingredients
   (Phase 3, depends on both grocery list and recipes existing).
 - Whether par-level/threshold-based status ever gets added as an opt-in.
